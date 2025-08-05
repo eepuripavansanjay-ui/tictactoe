@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe 🎀</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #fceaff, #e0f7fa);
+      font-family: 'Pacifico', cursive;
+      margin: 0;
+      height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .game-container {
+      text-align: center;
+      max-width: 420px;
+      margin: auto;
+      padding: 10px;
+    }
+
+    h1 {
+      font-size: 2.5em;
+      color: #d63384;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      font-family: 'Pacifico', cursive;
+      background: #ffd6e7;
+      color: #4b0082;
+      border: none;
+      border-radius: 12px;
+      margin: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #ffcce0;
+    }
+
+    #settings-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 1.5em;
+      background: none;
+      border: none;
+    }
+
+    #settings-panel {
+      display: none;
+      background: #fff0fa;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .creator {
+      background: #ffecb3;
+      color: #000;
+      border: 2px solid #d63384;
+    }
+
+    #creator-text {
+      display: none;
+      font-family: 'Cinzel', serif;
+      color: #6a0dad;
+      margin-top: 10px;
+      font-size: 1.3em;
+    }
+
+    .emoji-preview {
+      font-size: 1.4em;
+      margin: 10px 0;
+    }
+
+    #emoji-picker {
+      display: none;
+      background: #fff6f9;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+
+    .emoji-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .emoji-grid span {
+      font-size: 2em;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .emoji-grid span:hover {
+      transform: scale(1.2);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      gap: 5px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: #fff;
+      font-size: 2.5em;
+      border-radius: 10px;
+      border: 2px solid #fcb0d5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .cell:hover {
+      background: #fff0fa;
+    }
+
+    #message {
+      font-size: 1.5em;
+      color: #4b0082;
+      margin: 20px 0;
+    }
+
+    #end-buttons {
+      display: none;
+    }
+
+    #confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes popEmoji {
+      0% {
+        transform: scale(0.2);
+        opacity: 0.5;
+      }
+      50% {
+        transform: scale(1.3);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .cell.animated {
+      animation: popEmoji 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <button id="settings-btn" onclick="toggleSettings()">⚙️</button>
+
+    <h1>Tic-Tac-Toe 🎀</h1>
+
+    <div id="start-screen">
+      <div id="settings-panel">
+        <label>🔊 Sound: <input type="checkbox" id="soundToggle" checked /></label>
+        <button class="creator" onclick="showCreator()">👤 Creator</button>
+      </div>
+
+      <h2>Choose Emojis 😍</h2>
+      <div class="emoji-preview">
+        <p>Player 1: <span id="preview1">❌</span></p>
+        <p>Player 2: <span id="preview2">⭕</span></p>
+      </div>
+
+      <button onclick="openEmojiPicker()">🧩 Choose Emojis</button>
+      <button onclick="beginGame()">🎮 Start Game</button>
+      <button onclick="toggleAI()">🤖 AI Mode: <span id="ai-status">ON</span></button>
+
+      <div id="creator-text">Eepuri Pavan Sanjay</div>
+    </div>
+
+    <div id="emoji-picker">
+      <h3>Select Emoji for Player <span id="selecting-player">1</span></h3>
+      <div class="emoji-grid" id="emoji-grid"></div>
+      <button onclick="closeEmojiPicker()">✅ Done</button>
+    </div>
+
+    <div id="game" style="display:none;">
+      <div class="board" id="board">
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+        <div class="cell" data-cell></div>
+      </div>
+      <h2 id="message"></h2>
+      <div id="end-buttons">
+        <button onclick="startGame()">🔁 Restart</button>
+        <button onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+
+    <div id="confetti-container"></div>
+
+    <!-- Music (starts on interaction) -->
+    <audio id="bg-music" loop>
+      <source src="https://filebin.net/3p5o1mm3mktdxqn2/puzzle-game-loop-bright-casual-video-game-music-249201%20%281%29.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <script>
+    const cells = document.querySelectorAll('[data-cell]');
+    const board = document.getElementById('board');
+    const message = document.getElementById('message');
+    const startScreen = document.getElementById('start-screen');
+    const gameArea = document.getElementById('game');
+    const preview1 = document.getElementById('preview1');
+    const preview2 = document.getElementById('preview2');
+    const emojiPicker = document.getElementById('emoji-picker');
+    const selectingPlayerSpan = document.getElementById('selecting-player');
+    const settingsPanel = document.getElementById('settings-panel');
+    const soundToggle = document.getElementById('soundToggle');
+    const creatorText = document.getElementById('creator-text');
+    const endButtons = document.getElementById('end-buttons');
+    const emojiGrid = document.getElementById('emoji-grid');
+    const confettiContainer = document.getElementById('confetti-container');
+    const aiStatus = document.getElementById('ai-status');
+    const bgMusic = document.getElementById('bg-music');
+
+    let emojiX = '❌';
+    let emojiO = '⭕';
+    let xTurn = true;
+    let soundEnabled = true;
+    let selectingPlayer = 1;
+    let AI_MODE = true;
+
+    const EMOJIS = ['🐼','👻','🍕','💸','🎧','😈','👽','🤩','😎','🥰','😘','🥸','💀','🦄','🐔'];
+
+    function toggleSettings() {
+      settingsPanel.style.display = settingsPanel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function showCreator() {
+      creatorText.style.display = 'block';
+      setTimeout(() => {
+        creatorText.style.display = 'none';
+      }, 3000);
+    }
+
+    function openEmojiPicker() {
+      selectingPlayer = 1;
+      selectingPlayerSpan.textContent = '1';
+      emojiGrid.innerHTML = '';
+      EMOJIS.forEach(emoji => {
+        const span = document.createElement('span');
+        span.textContent = emoji;
+        span.onclick = () => setEmoji(emoji);
+        emojiGrid.appendChild(span);
+      });
+      emojiPicker.style.display = 'block';
+    }
+
+    function closeEmojiPicker() {
+      emojiPicker.style.display = 'none';
+    }
+
+    function setEmoji(emoji) {
+      if (selectingPlayer === 1) {
+        emojiX = emoji;
+        preview1.textContent = emojiX;
+        selectingPlayer = 2;
+        selectingPlayerSpan.textContent = '2';
+      } else if (emoji !== emojiX) {
+        emojiO = emoji;
+        preview2.textContent = emojiO;
+        closeEmojiPicker();
+      } else {
+        alert("Players can't choose the same emoji!");
+      }
+    }
+
+    function beginGame() {
+      soundEnabled = soundToggle.checked;
+
+      if (soundEnabled) {
+        bgMusic.play().catch(() => console.log("Autoplay blocked until interaction"));
+      } else {
+        bgMusic.pause();
+        bgMusic.currentTime = 0;
+      }
+
+      startScreen.style.display = 'none';
+      gameArea.style.display = 'block';
+      startGame();
+    }
+
+    function goHome() {
+      startScreen.style.display = 'block';
+      gameArea.style.display = 'none';
+      endButtons.style.display = 'none';
+      message.textContent = '';
+      clearConfetti();
+    }
+
+    function startGame() {
+      xTurn = true;
+      endButtons.style.display = 'none';
+      cells.forEach(cell => {
+        cell.textContent = '';
+        cell.className = 'cell';
+        cell.addEventListener('click', handleClick, { once: true });
+      });
+      message.textContent = `${emojiX}'s Turn`;
+      clearConfetti();
+    }
+
+    function handleClick(e) {
+      const cell = e.target;
+      const currentClass = xTurn ? 'x' : 'o';
+      const currentEmoji = xTurn ? emojiX : emojiO;
+
+      cell.textContent = currentEmoji;
+      cell.classList.add(currentClass, 'animated');
+      setTimeout(() => cell.classList.remove('animated'), 400);
+      playClickSound();
+
+      if (checkWin(currentClass)) {
+        endGame(false);
+      } else if (isDraw()) {
+        endGame(true);
+      } else {
+        xTurn = !xTurn;
+        message.textContent = `${xTurn ? emojiX : emojiO}'s Turn`;
+        if (AI_MODE && !xTurn) {
+          setTimeout(() => {
+            const move = getRandomMove();
+            if (move !== undefined) cells[move].click();
+          }, 500);
+        }
+      }
+    }
+
+    function getRandomMove() {
+      const available = [...cells].map((c, i) => (c.textContent === '' ? i : null)).filter(i => i !== null);
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
+    function endGame(draw) {
+      if (draw) {
+        message.innerHTML = "🤯 It's a <strong>DRAW</strong>!";
+      } else {
+        const winner = xTurn ? emojiX : emojiO;
+        message.innerHTML = `🎊 <strong>${winner} Wins!!! 🎉</strong>`;
+        launchConfetti();
+      }
+      endButtons.style.display = 'block';
+      cells.forEach(cell => cell.removeEventListener('click', handleClick));
+      playWinSound();
+    }
+
+    function isDraw() {
+      return [...cells].every(cell => cell.textContent !== '');
+    }
+
+    function checkWin(currentClass) {
+      const WINNING_COMBOS = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return WINNING_COMBOS.some(combo =>
+        combo.every(index => cells[index].classList.contains(currentClass))
+      );
+    }
+
+    function playClickSound() {
+      if (!soundEnabled) return;
+      new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_8bfa6f4d35.mp3').play();
+    }
+
+    function playWinSound() {
+      if (!soundEnabled) return;
+      new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_cb90a670b5.mp3').play();
+    }
+
+    function launchConfetti() {
+      const emojis = ['🎉', '🎊'];
+      for (let i = 0; i < 50; i++) {
+        const conf = document.createElement('div');
+        conf.classList.add('confetti');
+        conf.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        conf.style.position = 'absolute';
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.top = '-10vh';
+        conf.style.fontSize = '2em';
+        conf.style.animation = `fall ${2 + Math.random() * 3}s linear forwards`;
+        confettiContainer.appendChild(conf);
+      }
+    }
+
+    function clearConfetti() {
+      confettiContainer.innerHTML = '';
+    }
+
+    function toggleAI() {
+      AI_MODE = !AI_MODE;
+      aiStatus.textContent = AI_MODE ? "ON" : "OFF";
+    }
+  </script>
+<!-- Background Music -->
+<audio id="bgMusic" src="https://filebin.net/3p5o1mm3mktdxqn2/puzzle-game-loop-bright-casual-video-game-music-249201%20%281%29.mp3" autoplay loop></audio>
+
+<script>
+  // Wait for the page to load
+  window.addEventListener("DOMContentLoaded", () => {
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.5; // Set volume (0 = mute, 1 = full)
+
+    // Some browsers require user interaction to start playback
+    document.body.addEventListener('click', () => {
+      music.play().catch(() => {});
+    }, { once: true });
+  });
+</script>
+
+</body>
+</html>
